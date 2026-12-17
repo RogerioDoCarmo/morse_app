@@ -1,10 +1,15 @@
 # OmniMorse
 
-<a href="https://apps.apple.com/app/id6805992452">
-  <img alt="Download Omni Morse on the App Store"
-       src=".github/assets/download-on-the-app-store.svg"
-       height="48">
-</a>
+<p>
+  <a href="https://apps.apple.com/app/id6805992452">
+    <img alt="Download Omni Morse on the App Store"
+         src=".github/assets/download-on-the-app-store.svg"
+         height="48"></a>
+  <a href="https://f-droid.org/packages/com.rogeriodocarmo.morse/">
+    <img alt="Get it on F-Droid"
+         src=".github/assets/get-it-on-f-droid.png"
+         height="48"></a>
+</p>
 
 A Morse code translator for Android and iOS. Type or speak, watch it as dots and dashes,
 play it on the torch — and tap it back in to decode.
@@ -14,6 +19,11 @@ play it on the torch — and tap it back in to decode.
 **Live on the App Store** — [Omni Morse](https://apps.apple.com/app/id6805992452),
 version 0.3.7, approved 14 October 2026. ⚠️ The listing is named *Omni Morse*, with a
 space; the app on the home screen is `OmniMorse`.
+
+**Live on F-Droid** — [OmniMorse](https://f-droid.org/packages/com.rogeriodocarmo.morse/),
+version 0.3.13, added 16 December 2026. F-Droid builds it from source with no
+anti-features: no crash reporting, no update checks and no internet permission. It is
+signed with F-Droid's key, so it cannot update a Google Play install or the other way round.
 
 **Google Play: closed testing, not public yet.** 0.3.7 is on the closed track while the
 twelve-testers-for-fourteen-days production requirement runs. ⚠️ Until that clears the
