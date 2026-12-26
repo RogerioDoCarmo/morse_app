@@ -5,6 +5,10 @@
     <img alt="Download Omni Morse on the App Store"
          src=".github/assets/download-on-the-app-store.svg"
          height="48"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.rogeriodocarmo.morse">
+    <img alt="Get it on Google Play"
+         src=".github/assets/get-it-on-google-play.png"
+         height="48"></a>
   <a href="https://f-droid.org/packages/com.rogeriodocarmo.morse/">
     <img alt="Get it on F-Droid"
          src=".github/assets/get-it-on-f-droid.png"
@@ -25,10 +29,9 @@ version 0.3.13, added 16 December 2026. F-Droid builds it from source with no
 anti-features: no crash reporting, no update checks and no internet permission. It is
 signed with F-Droid's key, so it cannot update a Google Play install or the other way round.
 
-**Google Play: closed testing, not public yet.** 0.3.7 is on the closed track while the
-twelve-testers-for-fourteen-days production requirement runs. ⚠️ Until that clears the
-Play listing returns **404 to anyone who is not a tester** — that is correct behaviour,
-not a broken link.
+**Live on Google Play** — [OmniMorse](https://play.google.com/store/apps/details?id=com.rogeriodocarmo.morse),
+version 0.3.13, public since December 2026, after the closed test of twelve
+testers for fourteen days.
 
 Every screen in [design/](design/) is built, the suite runs nine Maestro flows on both
 platforms, and 1358 tests pass across 83 suites.
