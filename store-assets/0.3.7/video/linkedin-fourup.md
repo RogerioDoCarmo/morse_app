@@ -151,8 +151,10 @@ código morse, app de morse, traductor de morse, decodificador morse, aprender c
 - **The promo link is filled in:** <https://youtu.be/8r_l3Gqp3tE>, the public
   two-minute cut with sound. A twenty-second clip that does not point at the
   two-minute one wastes the only viewer who wanted more.
-- ⚠️ **On YouTube this clip is <https://youtu.be/CcyTyHB7n_M>, unlisted**, and as
-  of 26 December 2026 it carried the promo's title rather than the one above.
+- **On YouTube this clip is <https://youtu.be/CcyTyHB7n_M>, unlisted.** Until
+  26 December 2026 it carried the promo's title; that day it was retitled to the
+  one above and given the tags above. rogeriodocarmo.com links the promo, not
+  this clip.
 - **No chapters on this one.** YouTube wants at least three, each at least ten
   seconds, starting at 0:00. Twenty seconds cannot carry that, and a chapter
   list on a clip this short is noise.

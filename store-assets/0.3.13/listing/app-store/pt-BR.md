@@ -66,8 +66,11 @@ Sem conta. Sem anúncios. Sem analytics. Nada do que você digita, fala ou toca 
 
 ## What's New in This Version
 
-`190 / 4000`
+`665 / 4000`
 
 ```text
 • Compartilhe uma mensagem como som: o novo botão de compartilhar, ao lado do de copiar, envia a mensagem como arquivo de áudio para o app que você escolher, na sua velocidade de reprodução.
+• Os Ajustes agora medem o seu limite de ponto / traço: toque em "Calibrar tocando", tecle três pontos e três traços, e ele se ajusta à sua velocidade.
+• A tela Tocar pode copiar o que você teclou, ou enviar para a tela Traduzir e reproduzir como som, luz ou vibração.
+• A tela Tocar agora mostra a velocidade com que você digitou, em palavras por minuto. Ela conta os pontos, os traços e os silêncios dentro de cada letra, então pausar entre letras ou palavras não a reduz.
 ```

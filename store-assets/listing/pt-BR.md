@@ -134,3 +134,21 @@ this one finished. Re-read this block against the log on the day you submit.
 ```text
 • Compartilhe uma mensagem como som: o novo botão de compartilhar, ao lado do de copiar, envia a mensagem como arquivo de áudio para o app que você escolher, na sua velocidade de reprodução.
 ```
+
+## Release notes (App Store)
+
+Optional. When present, App Store Connect's What's New takes this block and Play
+keeps the shared Release notes block above; when absent, both stores take the shared
+one. It exists because the two stores can be on different versions: 0.3.13 is
+the first iOS release since 0.3.7, so its What's New covers 0.3.9 to 0.3.13,
+while Play users already had 0.3.12. It leaves out what does not apply to
+iOS: the 0.3.11 speech change and the 0.3.12 install change are Android-only,
+and the 0.3.9 privacy-policy section is the F-Droid build's. Delete the block
+once the stores are back in step.
+
+```text
+• Compartilhe uma mensagem como som: o novo botão de compartilhar, ao lado do de copiar, envia a mensagem como arquivo de áudio para o app que você escolher, na sua velocidade de reprodução.
+• Os Ajustes agora medem o seu limite de ponto / traço: toque em "Calibrar tocando", tecle três pontos e três traços, e ele se ajusta à sua velocidade.
+• A tela Tocar pode copiar o que você teclou, ou enviar para a tela Traduzir e reproduzir como som, luz ou vibração.
+• A tela Tocar agora mostra a velocidade com que você digitou, em palavras por minuto. Ela conta os pontos, os traços e os silêncios dentro de cada letra, então pausar entre letras ou palavras não a reduz.
+```

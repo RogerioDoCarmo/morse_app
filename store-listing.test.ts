@@ -217,6 +217,62 @@ describe('the feature graphic exists in every language', () => {
  * in `--check` mode. Edit the source without re-rendering and the build fails,
  * rather than the console quietly receiving last week's wording.
  */
+/**
+ * ⚠️ THE STORES CAN BE ON DIFFERENT VERSIONS. 0.3.13 was the first iOS release
+ * since 0.3.7, while Play users already had 0.3.12, so App Store Connect needed
+ * a What's New covering 0.3.9 to 0.3.13 and Play needed only 0.3.13's line.
+ * An optional `Release notes (App Store)` block carries the longer one; Play
+ * always takes the shared `Release notes`, whose 500-character limit still holds.
+ */
+describe('the App Store-only release notes', () => {
+  const VERSION = JSON.parse(
+    fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'),
+  ).version as string;
+  // A rendered field carries a `count / limit` line between heading and fence,
+  // which the source scan above deliberately does not accept.
+  const field = (text: string, name: string) =>
+    new RegExp(`## ${name}\\n\\n\`[^\`]*\`\\n\\n\`\`\`text\\n([\\s\\S]*?)\`\`\``, 'u')
+      .exec(text)?.[1]
+      ?.trimEnd() ?? null;
+  const rendered = (store: 'app-store' | 'play', locale: string) =>
+    fs.readFileSync(
+      path.join(__dirname, 'store-assets', VERSION, 'listing', store, `${locale}.md`),
+      'utf8',
+    );
+
+  it.each(LOCALES)('keeps %s inside the App Store limit when present', (locale) => {
+    const text = block(FILES[locale], 'Release notes \\(App Store\\)');
+    // Absent is allowed: the block is optional.
+    expect([...(text ?? '')].length).toBeLessThanOrEqual(4000);
+  });
+
+  it.each(LOCALES)('sends %s App Store Connect the App Store block', (locale) => {
+    const own = block(FILES[locale], 'Release notes \\(App Store\\)');
+    const shared = block(FILES[locale], 'Release notes');
+    expect(field(rendered('app-store', locale), "What's New in This Version")).toBe(
+      own ?? shared,
+    );
+  });
+
+  it.each(LOCALES)(
+    'sends %s Play the shared block, never the App Store one',
+    (locale) => {
+      expect(field(rendered('play', locale), "What's new")).toBe(
+        block(FILES[locale], 'Release notes'),
+      );
+    },
+  );
+
+  it('gives 0.3.13 on iOS the four changes since 0.3.7', () => {
+    const appStore = field(rendered('app-store', 'en-US'), "What's New in This Version");
+    expect(appStore?.split('\n')).toHaveLength(4);
+    expect(appStore).toContain('Calibrate by tapping');
+    expect(field(rendered('play', 'en-US'), "What's new")).not.toContain(
+      'Calibrate by tapping',
+    );
+  });
+});
+
 describe('the per-version listing copy is in step with its source', () => {
   it('matches what the renderer would write', () => {
     const result = spawnSync(
