@@ -14,9 +14,9 @@ RepoType: git
 Repo: https://github.com/RogerioDoCarmo/morse_app-android.git
 
 Builds:
-  - versionName: 0.3.12
-    versionCode: 312
-    commit: 96bd6b58f252fc7ca32bffed05fb79bfaf96eb52
+  - versionName: 0.3.13
+    versionCode: 313
+    commit: 72b5822ed92b111c4d3a8c0f99e33f0170e5ef71
     subdir: android/app
     sudo:
       - apt-get update
@@ -50,5 +50,5 @@ Builds:
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.3.12
-CurrentVersionCode: 312
+CurrentVersion: 0.3.13
+CurrentVersionCode: 313
