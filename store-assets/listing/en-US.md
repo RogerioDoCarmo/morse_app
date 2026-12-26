@@ -132,3 +132,21 @@ this one finished. Re-read this block against the log on the day you submit.
 ```text
 • Share a message as sound: the new share button, next to copy, sends it as an audio file to any app you choose, at your playback speed.
 ```
+
+## Release notes (App Store)
+
+Optional. When present, App Store Connect's What's New takes this block and Play
+keeps the shared Release notes block above; when absent, both stores take the shared
+one. It exists because the two stores can be on different versions: 0.3.13 is
+the first iOS release since 0.3.7, so its What's New covers 0.3.9 to 0.3.13,
+while Play users already had 0.3.12. It leaves out what does not apply to
+iOS: the 0.3.11 speech change and the 0.3.12 install change are Android-only,
+and the 0.3.9 privacy-policy section is the F-Droid build's. Delete the block
+once the stores are back in step.
+
+```text
+• Share a message as sound: the new share button, next to copy, sends it as an audio file to any app you choose, at your playback speed.
+• Settings can now measure your dot / dash cut-off: tap "Calibrate by tapping", key three dots and three dashes, and it matches your own speed.
+• The Tap screen can copy what you keyed, or send it to the Translate screen to play it back as sound, light or vibration.
+• The Tap screen now shows how fast you keyed, in words per minute. It counts your dots, dashes and the silences inside each letter, so pausing between letters or words does not slow it down.
+```

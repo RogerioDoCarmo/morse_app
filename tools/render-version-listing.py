@@ -38,6 +38,8 @@ APP_STORE = [
     ('Full description', 'Description', 4000),
     ('Release notes', "What's New in This Version", 4000),
 ]
+APP_STORE_NOTES = 'Release notes (App Store)'
+
 PLAY = [
     ('App name', 'App name', 30),
     ('Short description', 'Short description', 80),
@@ -63,8 +65,18 @@ def block(text, name):
     return m.group(2).strip('\n')
 
 
+def has_block(text, name):
+    return re.search(r'^## %s\s*$' % re.escape(name), text, re.M) is not None
+
+
 def render(store, locale, version, source):
     fields = APP_STORE if store == 'app-store' else PLAY
+    # ⚠️ The stores can be on different versions, so App Store Connect may need
+    # a longer What's New than Play's. An optional `Release notes (App Store)`
+    # block wins for App Store Connect; Play always takes the shared one.
+    if store == 'app-store' and has_block(source, APP_STORE_NOTES):
+        fields = [(APP_STORE_NOTES if name == 'Release notes' else name, field, limit)
+                  for name, field, limit in fields]
     out = [
         '# %s — %s — %s' % (STORE_TITLE[store], CONSOLE_LOCALE[store][locale], version),
         '',

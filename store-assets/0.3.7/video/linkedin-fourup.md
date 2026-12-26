@@ -47,7 +47,7 @@ Nothing you type, say or key ever leaves the phone. No account, no advertising, 
 
 This clip has no soundtrack. It was cut for feeds that play muted, so it says everything in pictures. Subtitles are available.
 
-For the longer version, with sound: <link to the full promo>
+For the longer version, with sound: https://youtu.be/8r_l3Gqp3tE
 
 Built in the open. English, Brazilian Portuguese and Spanish.
 
@@ -88,7 +88,7 @@ Nada do que você digita, fala ou toca sai do aparelho. Sem conta, sem anúncios
 
 Este vídeo não tem trilha. Ele foi montado para feeds que tocam sem som, então diz tudo em imagens. Legendas disponíveis.
 
-A versão mais longa, com som: <link do promo completo>
+A versão mais longa, com som: https://youtu.be/8r_l3Gqp3tE
 
 Feito em aberto. Em inglês, português do Brasil e espanhol.
 
@@ -129,7 +129,7 @@ Nada de lo que escribes, dices o tecleas sale del teléfono. Sin cuenta, sin pub
 
 Este video no tiene banda sonora. Se montó para feeds que reproducen sin sonido, así que lo dice todo en imágenes. Subtítulos disponibles.
 
-La versión más larga, con sonido: <enlace al promo completo>
+La versión más larga, con sonido: https://youtu.be/8r_l3Gqp3tE
 
 Hecho en abierto. En inglés, portugués de Brasil y español.
 
@@ -148,9 +148,13 @@ código morse, app de morse, traductor de morse, decodificador morse, aprender c
 
 ## Notes
 
-- ⚠️ **Fill in `<link to the full promo>`** with the URL of the long cut you
-  already uploaded. A twenty-second clip that does not point at the two-minute
-  one wastes the only viewer who wanted more.
+- **The promo link is filled in:** <https://youtu.be/8r_l3Gqp3tE>, the public
+  two-minute cut with sound. A twenty-second clip that does not point at the
+  two-minute one wastes the only viewer who wanted more.
+- **On YouTube this clip is <https://youtu.be/CcyTyHB7n_M>, unlisted.** Until
+  26 December 2026 it carried the promo's title; that day it was retitled to the
+  one above and given the tags above. rogeriodocarmo.com links the promo, not
+  this clip.
 - **No chapters on this one.** YouTube wants at least three, each at least ten
   seconds, starting at 0:00. Twenty seconds cannot carry that, and a chapter
   list on a clip this short is noise.
