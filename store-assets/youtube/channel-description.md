@@ -13,7 +13,7 @@ block again when you next edit the channel.
 
 ## English
 
-```
+```text
 OmniMorse turns text into Morse code and Morse code back into text.
 
 Type a message and watch it become dots and dashes, letter by letter. Say it
@@ -47,7 +47,7 @@ F-Droid: https://f-droid.org/packages/com.rogeriodocarmo.morse/
 
 ## Português (Brasil)
 
-```
+```text
 O OmniMorse transforma texto em código Morse e código Morse de volta em texto.
 
 Digite uma mensagem e veja ela virar pontos e traços, letra por letra. Fale em
@@ -122,7 +122,8 @@ fonts (Plus Jakarta Sans, DM Mono) and palette (`ink #101820`,
 
 ## Note on the video thumbnail
 
-**`store-assets/0.3.7/video/promo-youtube-thumbnail-1280x720.png`** — YouTube's own custom-thumbnail size
+**`store-assets/0.3.7/video/promo-youtube-thumbnail-1280x720.png`** —
+YouTube's own custom-thumbnail size
 (16:9, min 640px wide). This is separate from what Play shows: per
 `notes/VIDEO.md`, Play reuses `play-feature-graphic.png` itself as the promo
 video's poster there, with a play button over it — this PNG is only ever
