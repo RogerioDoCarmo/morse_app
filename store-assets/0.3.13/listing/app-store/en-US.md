@@ -66,8 +66,11 @@ No account. No advertising. No analytics. Nothing you type, say or key ever leav
 
 ## What's New in This Version
 
-`136 / 4000`
+`595 / 4000`
 
 ```text
 • Share a message as sound: the new share button, next to copy, sends it as an audio file to any app you choose, at your playback speed.
+• Settings can now measure your dot / dash cut-off: tap "Calibrate by tapping", key three dots and three dashes, and it matches your own speed.
+• The Tap screen can copy what you keyed, or send it to the Translate screen to play it back as sound, light or vibration.
+• The Tap screen now shows how fast you keyed, in words per minute. It counts your dots, dashes and the silences inside each letter, so pausing between letters or words does not slow it down.
 ```
