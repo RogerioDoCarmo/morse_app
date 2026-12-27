@@ -499,3 +499,69 @@ describe('a failed download fails the step that made it', () => {
     expect(step).toMatch(/set -o pipefail|shell: bash/u);
   });
 });
+
+/**
+ * E2E costs 20-40 minutes of scarce macOS runner time, so it skips changes
+ * that cannot reach the app binary. #375 added two YouTube thumbnails and
+ * nothing else, and still queued both Maestro jobs.
+ *
+ * The filter lists what to SKIP. A path nobody thought of therefore still runs
+ * the suite, and these tests keep anything the build reads off the list.
+ */
+describe('E2E skips changes that cannot reach the app', () => {
+  /** The paths-ignore list under one trigger of e2e.yml. */
+  const ignored = (trigger: 'push' | 'pull_request'): string[] => {
+    const start = E2E.indexOf(`\n  ${trigger}:\n`);
+    expect(start).toBeGreaterThan(-1);
+    const block = E2E.slice(start + 1).split(/\n {2}\w[\w_]*:\n|\n\w/u)[0] ?? '';
+    const list = block.split('paths-ignore:\n')[1] ?? '';
+    return [...list.matchAll(/^ {6}- '([^']+)'$/gmu)].map((match) => match[1] ?? '');
+  };
+
+  const skipped = (file: string): boolean =>
+    ignored('pull_request').some((pattern) => path.matchesGlob(file, pattern));
+
+  it('skips the same paths on pushes and pull requests', () => {
+    expect(ignored('push')).toStrictEqual(ignored('pull_request'));
+  });
+
+  it('skips store assets, the Pages site, notes, Markdown and tests', () => {
+    expect(ignored('pull_request')).toStrictEqual([
+      'store-assets/**',
+      'docs/**',
+      'notes/**',
+      'design/**',
+      '.github/assets/**',
+      '**/*.md',
+      '**/*.test.ts',
+      '**/*.test.tsx',
+    ]);
+  });
+
+  it.each([
+    'store-assets/0.3.7/video/promo-youtube-thumbnail-1280x720.pt-BR.png',
+    'docs/index.html',
+    'README.md',
+    'notes/VIDEO.md',
+    'src/core/morse.test.ts',
+  ])('skips %s', (file) => {
+    expect(skipped(file)).toBe(true);
+  });
+
+  it.each([
+    'src/core/morse.ts',
+    'src/ui/App.tsx',
+    '.maestro/flows/translate.yaml',
+    'app.json',
+    'app.config.js',
+    'package.json',
+    'pnpm-lock.yaml',
+    'plugins/withOptionalHardwareFeatures.js',
+    'assets/icon.png',
+    'tools/patch-android-release.js',
+    '.github/workflows/e2e.yml',
+    '.github/actions/build-android-app/action.yml',
+  ])('still runs for %s', (file) => {
+    expect(skipped(file)).toBe(false);
+  });
+});

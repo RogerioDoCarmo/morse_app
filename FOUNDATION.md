@@ -142,7 +142,7 @@ back in.
 | Workflow | Trigger | Does |
 | --- | --- | --- |
 | `ci.yml` | PR + push | lint, typecheck, tests, mutation (PRs only), SonarCloud |
-| `e2e.yml` | PR + push | Maestro on iOS (macOS runner) + Android (Ubuntu + emulator) |
+| `e2e.yml` | PR + push, skipped when only store assets, docs, notes, Markdown or tests change | Maestro on iOS (macOS runner) + Android (Ubuntu + emulator) |
 | `chromatic.yml` | ⚠️ **`workflow_dispatch` only** | builds web Storybook, publishes to Chromatic |
 | `eas-build.yml` | ⚠️ **`workflow_dispatch` only** | EAS production build; **store submit is manual-only** |
 | `firebase-distribution.yml` | ⚠️ **`workflow_dispatch` only** | version-gated APK/IPA distribution |
