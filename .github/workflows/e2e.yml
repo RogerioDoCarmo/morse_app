@@ -1,10 +1,37 @@
 name: E2E
 
 on:
+  # Not for changes that cannot reach the app binary. Store images, the Pages
+  # site, notes, Markdown and test files are never bundled. Before this filter,
+  # a PR that only added two YouTube thumbnails (#375) queued 20-40 minutes of
+  # scarce macOS runner time, then sat waiting on it.
+  #
+  # The list says what to SKIP, so a path nobody thought of still runs the
+  # suite. No branch protection requires these checks, so a skipped run cannot
+  # block a merge. ci.yml has no such filter: it lints the Markdown and tests
+  # the store listings. The two lists must stay identical (ci-workflows.test.ts).
   push:
     branches: [main, develop]
+    paths-ignore:
+      - 'store-assets/**'
+      - 'docs/**'
+      - 'notes/**'
+      - 'design/**'
+      - '.github/assets/**'
+      - '**/*.md'
+      - '**/*.test.ts'
+      - '**/*.test.tsx'
   pull_request:
     branches: [main, develop]
+    paths-ignore:
+      - 'store-assets/**'
+      - 'docs/**'
+      - 'notes/**'
+      - 'design/**'
+      - '.github/assets/**'
+      - '**/*.md'
+      - '**/*.test.ts'
+      - '**/*.test.tsx'
 
 permissions:
   contents: read
