@@ -4,8 +4,10 @@ For `store-assets/0.3.7/video/promo-youtube.mp4` — 1920×1080, 2m04s, audio at
 −18.4 dB mean. Three subtitle tracks ship beside it: `.en.srt`, `.pt.srt`,
 `.es.srt`.
 
-Its thumbnail is `promo-youtube-thumbnail-1280x720.png`, beside this file; the
-channel banner, watermark and description are in `store-assets/youtube/`.
+Its thumbnails are `promo-youtube-thumbnail-1280x720.<locale>.png`, beside this
+file, in en-US, pt-BR and es-419. The pt-BR and es-419 ones differ only in the
+tagline, which uses the same words as the four-up's thumbnails. The channel
+banner, watermark and description are in `store-assets/youtube/`.
 
 ✅ **ALL THREE STORE LINKS ARE IN THE DESCRIPTIONS.** The App Store listing went
 public on 14 October 2026 and Google Play on 25 December 2026, after the closed

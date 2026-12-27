@@ -122,7 +122,7 @@ fonts (Plus Jakarta Sans, DM Mono) and palette (`ink #101820`,
 
 ## Note on the video thumbnail
 
-**`store-assets/0.3.7/video/promo-youtube-thumbnail-1280x720.png`** —
+**`store-assets/0.3.7/video/promo-youtube-thumbnail-1280x720.<locale>.png`** —
 YouTube's own custom-thumbnail size
 (16:9, min 640px wide). This is separate from what Play shows: per
 `notes/VIDEO.md`, Play reuses `play-feature-graphic.png` itself as the promo
