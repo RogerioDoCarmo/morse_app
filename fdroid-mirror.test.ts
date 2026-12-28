@@ -595,7 +595,8 @@ describe('the scan before the mirror is pushed', () => {
     ])('removes the non-free dependency from %s', (name, coordinate) => {
       const patch = mirror.NATIVE_PATCHES.find((entry) => entry.package === name);
       const text = fs.readFileSync(path.join(__dirname, patch?.file ?? ''), 'utf8');
-      expect(text).toMatch(new RegExp(`^-.*${coordinate.replace(/\./gu, '\\.')}`, 'mu'));
+      const removed = text.split('\n').filter((line) => line.startsWith('-'));
+      expect(removed.some((line) => line.includes(coordinate))).toBe(true);
       // A coordinate is group:artifact; a comment naming a class is not one.
       expect(text).not.toMatch(/^\+.*com\.google\.(android\.gms|mlkit)[\w.-]*:/mu);
     });
