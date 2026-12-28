@@ -72,6 +72,22 @@ const NATIVE_PACKAGES = Object.freeze({
 });
 
 /**
+ * Development tooling a variant must not carry in its source, though no feature owns it.
+ *
+ * - `expo-dev-client`: turns a debug build into the project's own Expo Go.
+ *   Release builds compile it to stubs, so the store APK and IPA hold none of
+ *   it. ⚠️ Its `expo-dev-launcher` still names Play Services' code scanner and
+ *   ML Kit in its `build.gradle`, as debug-only dependencies. F-Droid's scanner
+ *   reads `build.gradle` files, not build types, and the recipe's
+ *   `scandelete: node_modules` would delete that file and break the build. So
+ *   the mirror uninstalls it, like the packages of a disabled feature.
+ */
+const DEV_ONLY_PACKAGES = Object.freeze({
+  store: Object.freeze([]),
+  fdroid: Object.freeze(['expo-dev-client']),
+});
+
+/**
  * Android permissions that exist only for a feature.
  *
  * A permission is dropped when EVERY feature listing it is off. INTERNET is
@@ -167,15 +183,19 @@ function hasFeature(variant, feature) {
 }
 
 /**
- * Every package the variant must not contain, in table order.
+ * Every package the variant must not contain: its disabled features' packages
+ * in table order, then its development tooling.
  *
  * @param {string} variant
  * @returns {string[]}
  */
 function excludedPackages(variant) {
-  return disabledFeatures(variant).flatMap(
-    (feature) => NATIVE_PACKAGES[/** @type {keyof typeof NATIVE_PACKAGES} */ (feature)],
-  );
+  return [
+    ...disabledFeatures(variant).flatMap(
+      (feature) => NATIVE_PACKAGES[/** @type {keyof typeof NATIVE_PACKAGES} */ (feature)],
+    ),
+    ...DEV_ONLY_PACKAGES[/** @type {keyof typeof DEV_ONLY_PACKAGES} */ (variant)],
+  ];
 }
 
 /**
@@ -265,6 +285,7 @@ module.exports = {
   FEATURES,
   DISABLED_FEATURES,
   NATIVE_PACKAGES,
+  DEV_ONLY_PACKAGES,
   PERMISSIONS,
   resolveBuildVariant,
   disabledFeatures,

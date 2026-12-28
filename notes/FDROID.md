@@ -76,6 +76,7 @@ meant to be turned back on. Build features are permanent and per build.
 | Crash reporting | **disabled** | Firebase Crashlytics is proprietary and named by the inclusion policy. |
 | Over-the-air updates | **disabled** | `expo-updates` checks a server on launch and can replace the JavaScript F-Droid reviewed. |
 | Install referrer | **disabled** (never used) | `expo-application` links Google's Play Install Referrer library; patched out. |
+| Development client | **removed** (never in a release build) | `expo-dev-client` turns debug builds into the project's own Expo Go. Release builds compile it to stubs, but `expo-dev-launcher`'s `build.gradle` names Play Services' code scanner and ML Kit as debug-only dependencies. F-Droid's scanner reads the file, not the build type, so the mirror uninstalls it (`DEV_ONLY_PACKAGES` in `build-variant.js`). |
 
 Speech input stays behind its own flag (`speechInput`), which the F-Droid build leaves on. If a
 reviewer asks for it to go, it is a one-word edit in both tables; the Speak tab, the Translator's
@@ -144,7 +145,7 @@ regenerate them the same way.
 | What is mirrored | the app as it is | the **F-Droid variant**: excluded packages uninstalled, then prebuilt with the variant | proprietary dependencies |
 | Packaging source | patches from `main` | everything from the **tag** | the variant is app source; patches match that tag's lockfile |
 | Which releases mirror | every release | plain `vX.Y.Z`, dispatched by `release.yml`; `+metadata` tags by hand | `v0.3.7+appstore` would otherwise move the mirror's `v0.3.7` |
-| Safety check | none | refuses to push if the generated project or lockfile names Firebase, GMS, MLKit, the referrer or `expo-updates` | |
+| Safety check | none | refuses to push if the generated project names Firebase, GMS, MLKit, the referrer or `expo-updates`; then installs a copy of the snapshot as the recipe's `init` does (pruned lockfile, hoisted, `--prod`, the same patches) and refuses any excluded package left in the lockfile or any non-free Maven group in an installed module's `android/` build file (`tools/fdroid-mirror.js check`) | F-Droid's scanner reads `node_modules`, which the generated project does not show, and `scandelete` turns a finding into a broken build days later |
 | `hermesc` path | `react-native/sdks/hermesc/linux64-bin` | `hermes-compiler/hermesc/linux64-bin` | moved in React Native 0.86 |
 | Install | `pnpm install --frozen-lockfile` | adds `--prod` | no Storybook, Stryker or Chromatic on F-Droid's server; `prepare` (husky) is dropped from the mirrored `package.json` |
 | Extra files | — | `modules/`, `build-variant.js`, `metro.config.js`, `app.config.js` | local Expo modules; the variant |
