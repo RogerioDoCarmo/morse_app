@@ -12,6 +12,7 @@ const variant = require('./build-variant.js') as {
   FEATURES: readonly string[];
   DISABLED_FEATURES: Record<string, readonly string[]>;
   NATIVE_PACKAGES: Record<string, readonly string[]>;
+  DEV_ONLY_PACKAGES: Record<string, readonly string[]>;
   resolveBuildVariant: (sources?: {
     env?: Record<string, string | undefined>;
     packageJson?: Record<string, unknown>;
@@ -146,7 +147,30 @@ describe('build-variant.js', () => {
         '@react-native-firebase/app',
         '@react-native-firebase/crashlytics',
         'expo-updates',
+        'expo-dev-client',
       ]);
+    });
+
+    // Its launcher names Play Services and ML Kit in a build.gradle, debug
+    // only; F-Droid's scanner reads the file, not the build type.
+    it('leaves expo-dev-client out of the F-Droid source, and only there', () => {
+      expect(variant.DEV_ONLY_PACKAGES).toStrictEqual({
+        store: [],
+        fdroid: ['expo-dev-client'],
+      });
+      const packageJson = JSON.parse(
+        fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'),
+      ) as { dependencies: Record<string, string> };
+      expect(packageJson.dependencies['expo-dev-client']).toBeDefined();
+    });
+
+    it('keeps the development client out of the F-Droid bundle too', () => {
+      const packages = variant.excludedPackages('fdroid');
+      expect(variant.isExcludedModule('expo-dev-client', packages)).toBe(true);
+      expect(variant.isExcludedModule('expo-dev-client/app.plugin', packages)).toBe(true);
+      expect(
+        variant.isExcludedModule('expo-dev-client', variant.excludedPackages('store')),
+      ).toBe(false);
     });
 
     // With both network features gone the app has nothing to send, so it
