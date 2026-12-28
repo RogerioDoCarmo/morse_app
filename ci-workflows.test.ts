@@ -456,6 +456,51 @@ describe('the F-Droid mirror workflow', () => {
     );
     expect(body).toContain('firebase|crashlytics|com\\.google\\.android\\.gms');
   });
+
+  // F-Droid's scanner reads node_modules, which the generated project does
+  // not show. So the snapshot is installed and patched the recipe's way, in a
+  // copy, and scanned before anything is pushed.
+  describe('installs and patches the snapshot as the recipe does, then scans it', () => {
+    const step = body.slice(
+      body.indexOf('- name: Install and patch as F-Droid does, then scan'),
+      body.indexOf('- name: Checkout destination repository'),
+    );
+
+    it('after the snapshot exists and before anything is pushed', () => {
+      const at = (name: string): number => body.indexOf(`- name: ${name}`);
+      expect(at('Install and patch as F-Droid does, then scan')).toBeGreaterThan(
+        at('Assemble build-only snapshot'),
+      );
+      expect(at('Install and patch as F-Droid does, then scan')).toBeLessThan(
+        at('Sync snapshot into destination'),
+      );
+    });
+
+    it('installs like the recipe: the pruned lockfile, hoisted, production only', () => {
+      expect(step).toContain(
+        'cp mirror/package.json mirror/pnpm-lock.yaml mirror/.npmrc fdroid-install/',
+      );
+      expect(step).toContain('pnpm install --frozen-lockfile --prod');
+    });
+
+    it("applies the tool's patch list the way the recipe does", () => {
+      expect(step).toContain('patch -p1 -d "node_modules/$pkg/android" < "$file"');
+      expect(step).toContain('node ../source/tools/fdroid-mirror.js patches');
+    });
+
+    it('fails the run through the tested check', () => {
+      expect(step).toContain('set -euo pipefail');
+      expect(step).toContain(
+        'node ../source/tools/fdroid-mirror.js check pnpm-lock.yaml node_modules',
+      );
+    });
+
+    // rsync copies mirror/ wholesale; an install there would be pushed.
+    it('never installs into the snapshot it pushes', () => {
+      expect(step).toContain('cd fdroid-install');
+      expect(step).not.toMatch(/cd mirror|mirror\/node_modules/u);
+    });
+  });
 });
 
 /**

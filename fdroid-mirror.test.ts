@@ -26,6 +26,12 @@ const mirror = require('./tools/fdroid-mirror.js') as {
   ) => { title: string; short: string; full: string; changelog: string };
   screenshotVersion: (versionName: string, assets?: string) => string | null;
   writeFastlane: (outDir: string, versionCode: number, versionName: string) => string[];
+  NATIVE_PATCHES: readonly { package: string; file: string }[];
+  NON_FREE_GRADLE: RegExp;
+  lockfileLeftovers: (lockfile: string, packages: readonly string[]) => string[];
+  nonFreeGradleLines: (
+    nodeModules: string,
+  ) => { file: string; line: number; text: string }[];
 };
 
 const listing = (locale: string): string =>
@@ -98,6 +104,7 @@ describe('the mirror’s package.json', () => {
     ['@react-native-firebase/app'],
     ['@react-native-firebase/crashlytics'],
     ['expo-updates'],
+    ['expo-dev-client'],
   ])('refuses a package.json that still depends on %s', (name) => {
     expect(() => mirror.fdroidPackageJson({ dependencies: { [name]: '1.0.0' } })).toThrow(
       `${name} is still a dependency`,
@@ -114,6 +121,7 @@ describe('the mirror’s package.json', () => {
       '@react-native-firebase/app',
       '@react-native-firebase/crashlytics',
       'expo-updates',
+      'expo-dev-client',
     ]) {
       delete pkg.dependencies[name];
     }
@@ -449,5 +457,147 @@ describe('the build mirror’s PRIVACY.md', () => {
     );
     expect(script).toContain('fdroid-mirror.js" privacy "$mirror_dir/PRIVACY.md"');
     expect(script).not.toMatch(/^\s+PRIVACY\.md$/mu);
+  });
+});
+
+/**
+ * ⚠️ F-DROID'S SCANNER READS build.gradle FILES, NOT BUILD TYPES. A debug-only
+ * Play Services line is still a finding, the recipe's `scandelete:
+ * node_modules` deletes the file, and the build breaks days later on F-Droid's
+ * server. expo-dev-launcher, through expo-dev-client, is the case that wrote
+ * these. The mirror workflow installs and patches the snapshot as the recipe
+ * does, then runs `check` before it pushes.
+ */
+describe('the scan before the mirror is pushed', () => {
+  describe('the lockfile', () => {
+    const excluded = ['@react-native-firebase/app', 'expo-updates', 'expo-dev-client'];
+
+    it.each([
+      [
+        'an importer key',
+        '      expo-dev-client:\n        specifier: ~57.0.22\n',
+        'expo-dev-client',
+      ],
+      ['a package key', '  expo-updates@57.0.1:\n', 'expo-updates'],
+      ['a snapshot key', '  expo-dev-client@57.0.22(expo@57.0.15):\n', 'expo-dev-client'],
+      [
+        'a quoted scoped key',
+        "  '@react-native-firebase/app@26.3.2':\n",
+        '@react-native-firebase/app',
+      ],
+    ])('finds %s', (_label, lockfile, name) => {
+      expect(mirror.lockfileLeftovers(lockfile, excluded)).toStrictEqual([name]);
+    });
+
+    it('ignores packages that only share a prefix, and mentions inside a line', () => {
+      const lockfile = [
+        '      expo-updates-interface:',
+        '  expo-dev-client-components@1.0.0:',
+        '      expo-dev-launcher: 57.0.23(expo-dev-client@57.0.22)',
+        '',
+      ].join('\n');
+      expect(mirror.lockfileLeftovers(lockfile, excluded)).toStrictEqual([]);
+    });
+  });
+
+  describe('the installed Android modules', () => {
+    let root: string;
+    const write = (relative: string, text: string): void => {
+      const file = path.join(root, ...relative.split('/'));
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, text);
+    };
+
+    beforeEach(() => {
+      root = fs.mkdtempSync(path.join(os.tmpdir(), 'fdroid-scan-'));
+    });
+    afterEach(() => {
+      fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    it('finds a debug-only Play Services line in a hoisted module', () => {
+      write(
+        'expo-dev-launcher/android/build.gradle',
+        'dependencies {\n  debugOnly "com.google.android.gms:play-services-code-scanner:16.1.0"\n}\n',
+      );
+      expect(mirror.nonFreeGradleLines(root)).toStrictEqual([
+        {
+          file: 'expo-dev-launcher/android/build.gradle',
+          line: 2,
+          text: 'debugOnly "com.google.android.gms:play-services-code-scanner:16.1.0"',
+        },
+      ]);
+    });
+
+    it.each([
+      ['com.google.firebase:firebase-bom:34.0.0'],
+      ['com.google.mlkit:barcode-scanning:17.3.0'],
+      ['com.google.android.play:review:2.0.2'],
+      ['com.android.installreferrer:installreferrer:2.2'],
+      ['com.google.firebase:firebase-crashlytics'],
+    ])('finds %s', (coordinate) => {
+      write('some-module/android/build.gradle.kts', `implementation("${coordinate}")\n`);
+      expect(mirror.nonFreeGradleLines(root)).toHaveLength(1);
+    });
+
+    it('reads scoped and nested modules, pnpm store included', () => {
+      write('@scope/kit/android/build.gradle', 'implementation "com.google.mlkit:x:1"\n');
+      write(
+        '.pnpm/a@1/node_modules/a/android/build.gradle',
+        'implementation "com.google.firebase:y:1"\n',
+      );
+      expect(
+        mirror
+          .nonFreeGradleLines(root)
+          .map(({ file }) => file)
+          .sort(),
+      ).toStrictEqual([
+        '.pnpm/a@1/node_modules/a/android/build.gradle',
+        '@scope/kit/android/build.gradle',
+      ]);
+    });
+
+    it('passes free dependencies, and files autolinking never compiles', () => {
+      write(
+        'expo-camera/android/build.gradle',
+        'implementation "androidx.camera:camera-core:1.5.0"\n',
+      );
+      write(
+        'demo/example/android/build.gradle',
+        'implementation "com.google.firebase:z:1"\n',
+      );
+      write('demo/android/README.md', 'com.google.android.gms\n');
+      expect(mirror.nonFreeGradleLines(root)).toStrictEqual([]);
+    });
+  });
+
+  describe('the patches the recipe applies', () => {
+    it('lists every file in patches/, each against an installed package', () => {
+      expect(mirror.NATIVE_PATCHES).toStrictEqual([
+        { package: 'expo-camera', file: 'patches/expo-camera-remove-google-mlkit.patch' },
+        {
+          package: 'expo-application',
+          file: 'patches/expo-application-remove-installreferrer.patch',
+        },
+      ]);
+      expect(
+        fs
+          .readdirSync(path.join(__dirname, 'patches'))
+          .map((name) => `patches/${name}`)
+          .sort(),
+      ).toStrictEqual(mirror.NATIVE_PATCHES.map(({ file }) => file).sort());
+    });
+
+    // What each patch is FOR: after it, the module's build.gradle is clean.
+    it.each([
+      ['expo-camera', 'com.google.mlkit:barcode-scanning'],
+      ['expo-application', 'com.android.installreferrer:installreferrer'],
+    ])('removes the non-free dependency from %s', (name, coordinate) => {
+      const patch = mirror.NATIVE_PATCHES.find((entry) => entry.package === name);
+      const text = fs.readFileSync(path.join(__dirname, patch?.file ?? ''), 'utf8');
+      expect(text).toMatch(new RegExp(`^-.*${coordinate.replace(/\./gu, '\\.')}`, 'mu'));
+      // A coordinate is group:artifact; a comment naming a class is not one.
+      expect(text).not.toMatch(/^\+.*com\.google\.(android\.gms|mlkit)[\w.-]*:/mu);
+    });
   });
 });

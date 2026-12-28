@@ -10,6 +10,9 @@
  *   node tools/fdroid-mirror.js fastlane <out-dir> <versionCode> <versionName>
  *   node tools/fdroid-mirror.js source                   rewrites this repository's fastlane/
  *   node tools/fdroid-mirror.js privacy <out-file>       the F-Droid build's PRIVACY.md
+ *   node tools/fdroid-mirror.js patches                  prints "<package> <patch file>", one per line
+ *   node tools/fdroid-mirror.js check <pnpm-lock.yaml> <node_modules>
+ *                                                        refuses what F-Droid's scanner would
  *
  * The repository root keeps its own copy of the Fastlane tree, for F-Droid's
  * RFP bot and reviewers, who read the SourceCode repository, not the mirror.
@@ -399,6 +402,104 @@ function writeFastlane(outDir, versionCode, versionName) {
 }
 
 /**
+ * The patches the recipe's `init` applies after its `pnpm install`, each
+ * inside one installed package's `android/` folder:
+ *
+ *   patch -p1 -d node_modules/<package>/android < <file>
+ *
+ * ⚠️ Keep this in step with the recipe in fdroiddata. The mirror workflow
+ * applies these the same way before it scans, so the scan sees what F-Droid's
+ * scanner will, and a patch an Expo upgrade broke fails here, not on F-Droid.
+ */
+const NATIVE_PATCHES = Object.freeze([
+  Object.freeze({
+    package: 'expo-camera',
+    file: 'patches/expo-camera-remove-google-mlkit.patch',
+  }),
+  Object.freeze({
+    package: 'expo-application',
+    file: 'patches/expo-application-remove-installreferrer.patch',
+  }),
+]);
+
+/**
+ * The Maven groups F-Droid's scanner rejects in a Gradle file: Play Services,
+ * Firebase and Crashlytics, ML Kit, Play Core and the install referrer.
+ */
+const NON_FREE_GRADLE =
+  /com\.google\.android\.gms|com\.google\.firebase|com\.google\.mlkit|com\.google\.android\.play|com\.android\.installreferrer|crashlytics/iu;
+
+/**
+ * The excluded packages a pnpm lockfile still names.
+ *
+ * pnpm writes a package as an importer key (`expo-updates:`), a package or
+ * snapshot key (`expo-updates@57.0.1:`), or quoted when scoped
+ * (`'@react-native-firebase/app@26.3.2':`). All three start a line after
+ * indentation, which a mention inside a version string never does.
+ *
+ * @param {string} lockfile
+ * @param {readonly string[]} packages
+ * @returns {string[]}
+ */
+function lockfileLeftovers(lockfile, packages) {
+  return packages.filter((name) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\/]/gu, '\\$&');
+    return new RegExp(`^ +'?${escaped}(@|'?:)`, 'mu').test(lockfile);
+  });
+}
+
+/**
+ * Every line of an installed package's Android build file that F-Droid's
+ * scanner would reject.
+ *
+ * ⚠️ The scanner reads `build.gradle` files, not build types: a dependency
+ * declared for debug builds only is still a finding. With the recipe's
+ * `scandelete: node_modules` it deletes the file, and the module that
+ * autolinking then cannot build breaks the release. `expo-dev-launcher` is the
+ * case that wrote this: Play Services' code scanner and ML Kit, debug only.
+ *
+ * Only `<package>/android/**` counts, the code autolinking compiles. Symlinks
+ * are not followed, so pnpm's store is read once, through `.pnpm`.
+ *
+ * @param {string} nodeModules
+ * @returns {{ file: string, line: number, text: string }[]}
+ */
+function nonFreeGradleLines(nodeModules) {
+  /** @type {{ file: string, line: number, text: string }[]} */
+  const found = [];
+  /** @param {string} dir */
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isSymbolicLink()) continue;
+      if (entry.isDirectory()) {
+        walk(full);
+        continue;
+      }
+      if (entry.name !== 'build.gradle' && entry.name !== 'build.gradle.kts') continue;
+      const parts = path.relative(nodeModules, full).split(path.sep);
+      const at = parts.lastIndexOf('node_modules');
+      const rest = parts.slice(at + 1);
+      const inPackage = rest[0]?.startsWith('@') ? rest.slice(2) : rest.slice(1);
+      if (inPackage[0] !== 'android') continue;
+      fs.readFileSync(full, 'utf8')
+        .split('\n')
+        .forEach((text, index) => {
+          if (NON_FREE_GRADLE.test(text)) {
+            found.push({
+              file: path.relative(nodeModules, full).split(path.sep).join('/'),
+              line: index + 1,
+              text: text.trim(),
+            });
+          }
+        });
+    }
+  };
+  walk(nodeModules);
+  return found;
+}
+
+/**
  * The version app.json declares, as F-Droid would number it.
  *
  * @returns {{ versionName: string, versionCode: number }}
@@ -441,6 +542,32 @@ function main(argv) {
       fs.writeFileSync(args[0], fdroidPrivacy(source));
       return;
     }
+    case 'patches':
+      for (const { package: name, file } of NATIVE_PATCHES) {
+        process.stdout.write(`${name} ${file}\n`);
+      }
+      return;
+    case 'check': {
+      const [lockfile, nodeModules] = args;
+      const leftovers = lockfileLeftovers(
+        fs.readFileSync(lockfile, 'utf8'),
+        variants.excludedPackages('fdroid'),
+      );
+      const lines = nonFreeGradleLines(nodeModules);
+      for (const name of leftovers) {
+        process.stderr.write(`${lockfile} still names ${name}\n`);
+      }
+      for (const { file, line, text } of lines) {
+        process.stderr.write(`${file}:${line}: ${text}\n`);
+      }
+      if (leftovers.length > 0 || lines.length > 0) {
+        throw new Error(
+          "The F-Droid source would not pass F-Droid's scanner. See the lines above.",
+        );
+      }
+      process.stdout.write('Lockfile and installed Android modules are clean.\n');
+      return;
+    }
     case 'source': {
       const { versionName, versionCode } = currentVersion();
       const files = writeFastlane(ROOT, versionCode, versionName);
@@ -477,4 +604,8 @@ module.exports = {
   fastlaneText,
   screenshotVersion,
   writeFastlane,
+  NATIVE_PATCHES,
+  NON_FREE_GRADLE,
+  lockfileLeftovers,
+  nonFreeGradleLines,
 };

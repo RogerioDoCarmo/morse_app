@@ -100,11 +100,7 @@ jobs:
             echo "::error::The generated Android project references proprietary code. See the lines above."
             exit 1
           fi
-          if grep -nE 'react-native-firebase|expo-updates@' pnpm-lock.yaml; then
-            echo "::error::The pruned lockfile still names an excluded package."
-            exit 1
-          fi
-          echo "Generated project and lockfile are clean."
+          echo "Generated project is clean."
 
       - name: Assemble build-only snapshot
         run: |
@@ -112,6 +108,28 @@ jobs:
           bash source/tools/fdroid-assemble-mirror.sh source mirror \
             "${{ steps.version.outputs.code }}" "${{ steps.version.outputs.name }}"
           grep -n "versionCode\|versionName" mirror/android/app/build.gradle
+
+      # F-Droid's scanner reads every build.gradle under node_modules, debug-only
+      # dependencies included, and the recipe's `scandelete: node_modules`
+      # deletes a flagged one, which then breaks the build days later on
+      # F-Droid's server. expo-dev-launcher (through expo-dev-client) names
+      # Play Services and ML Kit that way. So install the snapshot exactly as
+      # the recipe's init does, in a scratch copy that is never pushed: pruned
+      # lockfile, hoisted, --prod, then the same patches. Then refuse any
+      # excluded package left in the lockfile, and any non-free Maven group in
+      # an installed module's android/ build file.
+      - name: Install and patch as F-Droid does, then scan
+        run: |
+          set -euo pipefail
+          mkdir fdroid-install
+          cp mirror/package.json mirror/pnpm-lock.yaml mirror/.npmrc fdroid-install/
+          cp -R mirror/patches fdroid-install/
+          cd fdroid-install
+          pnpm install --frozen-lockfile --prod
+          while read -r pkg file; do
+            patch -p1 -d "node_modules/$pkg/android" < "$file"
+          done < <(node ../source/tools/fdroid-mirror.js patches)
+          node ../source/tools/fdroid-mirror.js check pnpm-lock.yaml node_modules
 
       - name: Checkout destination repository
         uses: actions/checkout@v4
