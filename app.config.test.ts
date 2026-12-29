@@ -72,9 +72,27 @@ describe('app.config', () => {
     );
     expect(buildProperties).toHaveLength(1);
     expect(buildProperties[0]?.[1]).toEqual({
-      ios: { useFrameworks: 'static' },
+      ios: { useFrameworks: 'static', enableSceneSupport: true },
       android: { cmakeVersion: '3.31.6' },
     });
+  });
+
+  // Mods run in reverse order of registration. Firebase anchors its
+  // `FirebaseApp.configure()` on the `factory.startReactNative(` line that
+  // scene support removes, so Firebase must be registered AFTER
+  // expo-build-properties for its mod to run first. The other order builds
+  // fine and only warns, leaving Crashlytics silently unconfigured on iOS.
+  it.each([
+    ['android only', [ANDROID]],
+    ['ios only', [IOS]],
+    ['both', [ANDROID, IOS]],
+  ])('registers Firebase after expo-build-properties with %s', (_label, present) => {
+    const names = loadConfig(present).expo.plugins.map(nameOf);
+
+    const buildProperties = names.indexOf('expo-build-properties');
+    const firebase = names.indexOf('@react-native-firebase/app');
+    expect(buildProperties).toBeGreaterThanOrEqual(0);
+    expect(firebase).toBeGreaterThan(buildProperties);
   });
 
   // EAS resolves the project from owner + slug + projectId, and cannot write

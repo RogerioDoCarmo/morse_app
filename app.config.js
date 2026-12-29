@@ -99,9 +99,28 @@ module.exports = () => {
   // .pnpm/<name>@<version>_<hash>/ prefix pushes object paths past
   // CMAKE_OBJECT_PATH_MAX. 3.31.6 bundles ninja 1.12.1, which fixed it. Linux
   // never hits the limit, so CI and EAS pay only the resolve.
+  //
+  // `ios.enableSceneSupport` adopts the UIKit scene lifecycle. From April 2027
+  // App Store uploads must be built with the iOS 27 SDK, and an app built with
+  // it that still starts React Native from the AppDelegate is killed at launch
+  // (SIGTRAP, no crash report). The option needs expo >= 57.0.23 and moves
+  // `factory.startReactNative(...)` out of the AppDelegate into Expo's scene
+  // delegate.
+  //
+  // ⚠️ That line is also the anchor @react-native-firebase/app looks for when it
+  // inserts `FirebaseApp.configure()`. Config-plugin mods run in REVERSE order of
+  // registration, so Firebase must be registered AFTER this entry: its mod then
+  // runs first, inserts configure() above the anchor, and the scene mod removes
+  // only the startup lines around it. Registered the other way round, Firebase
+  // finds no anchor, prints a warning and SKIPS itself; the build still passes
+  // and Crashlytics silently never starts. app.config.test pins the order, and
+  // the iOS E2E job checks the generated AppDelegate.
   plugins.push([
     'expo-build-properties',
-    { ios: { useFrameworks: 'static' }, android: { cmakeVersion: '3.31.6' } },
+    {
+      ios: { useFrameworks: 'static', enableSceneSupport: true },
+      android: { cmakeVersion: '3.31.6' },
+    },
   ]);
 
   // The F-Droid mirror's app.json has no ios section (tools/fdroid-mirror.js

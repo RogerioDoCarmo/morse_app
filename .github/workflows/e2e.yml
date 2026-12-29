@@ -369,6 +369,30 @@ jobs:
             exit 1
           fi
 
+      # ⚠️ Scene support (expo-build-properties ios.enableSceneSupport) removes
+      # the very line @react-native-firebase/app anchors configure() on. In the
+      # wrong plugin order Firebase only WARNS and skips itself, the build still
+      # passes, and Crashlytics silently never starts on iOS. app.config.test
+      # pins the order; this checks what the real prebuild actually generated.
+      - name: Check the scene lifecycle kept Firebase
+        run: |
+          set -euo pipefail
+          delegate=$(ls ios/*/AppDelegate.swift | head -1)
+          plist="$(dirname "$delegate")/Info.plist"
+          if ! grep -q 'FirebaseApp.configure()' "$delegate"; then
+            echo "::error::$delegate has no FirebaseApp.configure(). Firebase must be registered after expo-build-properties in app.config.js."
+            exit 1
+          fi
+          if grep -q 'startReactNative' "$delegate"; then
+            echo "::error::$delegate still starts React Native itself; scene support was not applied."
+            exit 1
+          fi
+          if ! plutil -extract UIApplicationSceneManifest raw "$plist" > /dev/null 2>&1; then
+            echo "::error::$plist declares no UIApplicationSceneManifest."
+            exit 1
+          fi
+          echo "Scene lifecycle on, FirebaseApp.configure() in $delegate."
+
       - name: Build for the simulator
         run: |
           workspace=$(ls -d ios/*.xcworkspace | head -1)
