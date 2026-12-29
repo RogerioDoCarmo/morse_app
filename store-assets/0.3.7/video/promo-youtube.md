@@ -4,6 +4,13 @@ For `store-assets/0.3.7/video/promo-youtube.mp4` — 1920×1080, 2m04s, audio at
 −18.4 dB mean. Three subtitle tracks ship beside it: `.en.srt`, `.pt.srt`,
 `.es.srt`.
 
+**The vertical cut is `promo-vertical-1080x1920.mp4`**, beside this file:
+1080×1920, the same 2m04s and the same soundtrack, byte for byte. Use it for
+Shorts, Reels and other vertical feeds, and check the platform's current length
+limit first. It is a little softer than this one, because the screens are scaled
+up to fill the width; the brand cards are English only, and the subtitles are
+not burned in, so attach the `.srt` tracks where the platform takes them.
+
 Its thumbnails are `promo-youtube-thumbnail-1280x720.<locale>.png`, beside this
 file, in en-US, pt-BR and es-419. The pt-BR and es-419 ones differ only in the
 tagline, which uses the same words as the four-up's thumbnails. The channel
