@@ -11,9 +11,12 @@ went out when the App Store approved 0.3.7; its copy was not kept.
 muted. On YouTube that needs saying in the description, or viewers check their
 volume and leave. The full promo is the one with sound.
 
-⚠️ **IT WILL NOT BECOME A SHORT.** Shorts need vertical or square video; this
-is 16:9 landscape, so a 20-second runtime does not qualify it. If you want a
-Short, that is a different crop, not a different upload setting.
+⚠️ **THIS FILE WILL NOT BECOME A SHORT.** Shorts need vertical or square
+video; this is 16:9 landscape, so a 20-second runtime does not qualify it.
+
+**The vertical cut is `linkedin-fourup-vertical-1080x1920.mp4`**, beside this
+file: 1080×1920, 20 seconds, the four screens in a 2×2 grid, silent like this
+one. Use it for Shorts, Reels and other vertical feeds.
 
 Subtitles: `linkedin-fourup.en.srt`, `.pt.srt`, `.es.srt`.
 
