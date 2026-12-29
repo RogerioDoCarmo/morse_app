@@ -504,6 +504,38 @@ describe('the F-Droid mirror workflow', () => {
 });
 
 /**
+ * Scene support moves `factory.startReactNative(` out of the AppDelegate, and
+ * that line is where `@react-native-firebase/app` inserts `FirebaseApp.configure()`.
+ * In the wrong plugin order Firebase only warns and the build passes, so the
+ * iOS job checks the generated files before spending twenty minutes building.
+ */
+describe('the iOS E2E job checks that scene support kept Firebase', () => {
+  const ios = job(E2E, 'ios');
+  const at = (name: string): number => ios.indexOf(`- name: ${name}`);
+  const step = ios.slice(
+    at('Check the scene lifecycle kept Firebase'),
+    at('Build for the simulator'),
+  );
+
+  it('runs after the prebuild and before the build', () => {
+    expect(at('Check the scene lifecycle kept Firebase')).toBeGreaterThan(
+      at('Prebuild iOS'),
+    );
+    expect(at('Check the scene lifecycle kept Firebase')).toBeLessThan(
+      at('Build for the simulator'),
+    );
+  });
+
+  it('fails on a missing configure(), a leftover startReactNative or no scene manifest', () => {
+    expect(step).toContain('set -euo pipefail');
+    expect(step).toContain('grep -q \'FirebaseApp.configure()\' "$delegate"');
+    expect(step).toContain('grep -q \'startReactNative\' "$delegate"');
+    expect(step).toContain('plutil -extract UIApplicationSceneManifest raw "$plist"');
+    expect(step.match(/exit 1/gu)).toHaveLength(3);
+  });
+});
+
+/**
  * ⚠️ `curl … | bash` FAILS QUIETLY. A `run:` with no `shell:` key runs under
  * `bash -e`, which judges a pipe by its last command: on 29 October the DNS
  * lookup for get.maestro.mobile.dev failed, bash read an empty script and
