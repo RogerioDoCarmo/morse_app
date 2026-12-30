@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Text, Pressable } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { PortsProvider } from './PortsProvider';

@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import Svg, { Circle, Path, Polygon, Polyline, Rect, Line } from 'react-native-svg';
 import { theme } from '@/theme';
 

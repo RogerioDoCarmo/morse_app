@@ -71,7 +71,7 @@ describe('a scanner outage does not fail the test suite', () => {
   // reach the SonarCloud project — dropping the step would lose the analysis,
   // which is not what this trades away.
   it('still runs the scan', () => {
-    expect(CI).toContain('SonarSource/sonarqube-scan-action@v8');
+    expect(CI).toContain('SonarSource/sonarqube-scan-action@v9');
   });
 
   // Nothing else in this job may quietly inherit the same forgiveness.
@@ -363,6 +363,17 @@ describe('TurboSnap is never asked for without the stats file it needs', () => {
    */
   it('keeps the reasoning that was the actual deliverable', () => {
     expect(workflow('chromatic.yml')).toContain('TurboSnap is deliberately off');
+  });
+
+  /**
+   * ⚠️ chromaui/action v19 turned TurboSnap ON BY DEFAULT. From v19 on,
+   * leaving `onlyChanged` out no longer means off, so the decision above has
+   * to be written down as `onlyChanged: false` or it silently stops holding.
+   */
+  it('says onlyChanged: false out loud, since v19 defaults it to on', () => {
+    const body = stripComments(workflow('chromatic.yml'));
+    expect(body).toMatch(/chromaui\/action@v19\b/u);
+    expect(body).toMatch(/^\s+onlyChanged: false$/mu);
   });
 });
 

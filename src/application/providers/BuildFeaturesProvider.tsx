@@ -1,4 +1,5 @@
-import React, { createContext, useContext, type ReactNode } from 'react';
+import type React from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { BUILD_VARIANT } from '@/buildVariant';
 import { featuresFor, type BuildFeatures } from '@/core/domain/buildFeatures';
 

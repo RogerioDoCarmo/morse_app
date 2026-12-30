@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Modal, Pressable, StyleSheet, Text } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { SUPPORTED_LOCALES, type AppLocale } from '@/core/domain/locale';
