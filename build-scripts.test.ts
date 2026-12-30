@@ -105,6 +105,45 @@ describe('build scripts', () => {
  * and an Info.plist at 0.3.5; Android wrote a manifest with all nine
  * permissions.
  */
+describe('the overrides that close the December 2026 alerts', () => {
+  const pkg = JSON.parse(
+    fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'),
+  ) as { pnpm?: { overrides?: Record<string, string> } };
+
+  // The first patched version of each advisory, as literals. None of these
+  // packages ships in the binary: cross-spawn, ws and node-forge run inside
+  // @expo/cli and Metro on the build machine, and websocket-driver sits under
+  // the Firebase JS SDK's Realtime Database, which this app never loads.
+  it.each([
+    ['cross-spawn@7', '^7.1.1'],
+    ['ws@8', '^8.23.0'],
+    ['node-forge@1', '^1.4.6'],
+    ['websocket-driver@0', '^0.8.3'],
+  ])('pins %s at %s', (name, range) => {
+    expect(pkg.pnpm?.overrides?.[name]).toBe(range);
+  });
+
+  /**
+   * ⚠️ The two open domutils alerts stay closed to the app only while nothing
+   * reaches react-native-svg's CSS parser (css-select → domutils), and the
+   * websocket-driver one only while nothing loads the Firebase JS SDK. An
+   * import of either would turn a build-machine advisory into a shipped one.
+   */
+  it.each([
+    [
+      'react-native-svg/css',
+      /from 'react-native-svg\/css'|\b(SvgCss|SvgCssUri|SvgXml|SvgFromXml)\b/u,
+    ],
+    ['the Firebase JS SDK', /from '(firebase|@firebase\/[a-z-]+)(\/[a-z-]+)?'/u],
+  ])('keeps %s out of the app', (_label, pattern) => {
+    const appFiles = fs
+      .readdirSync(path.join(__dirname, 'src'), { recursive: true })
+      .filter((f): f is string => typeof f === 'string' && /\.(ts|tsx)$/u.test(f))
+      .map((f) => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8'));
+    expect(appFiles.filter((body) => pattern.test(body))).toHaveLength(0);
+  });
+});
+
 describe('the uuid override, which closes the last alert', () => {
   const pkg = JSON.parse(
     fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8'),

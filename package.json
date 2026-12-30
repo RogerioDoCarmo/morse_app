@@ -118,9 +118,12 @@
       "compression@1": "^1.8.2",
       "katex@0.16": "^0.18.2",
       "markdown-it@15": "^15.0.3",
-      "node-forge@1": "^1.4.1",
+      "node-forge@1": "^1.4.6",
       "re2js@2": "^2.8.7",
-      "shell-quote@1": "^1.11.0"
+      "shell-quote@1": "^1.11.0",
+      "cross-spawn@7": "^7.1.1",
+      "ws@8": "^8.23.0",
+      "websocket-driver@0": "^0.8.3"
     },
     "ignoredBuiltDependencies": [
       "@firebase/util",
