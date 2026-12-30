@@ -49,6 +49,8 @@ yarn-error.*
 
 # generated native folders
 /ios
+# tools/ios-release.sh keeps the last App Store build number here.
+/.ios-build-number
 /android
 
 # test output

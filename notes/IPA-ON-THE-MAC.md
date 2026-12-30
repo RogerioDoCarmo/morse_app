@@ -58,6 +58,35 @@ Check on the phone: it opens, all four tabs, sound, torch, screen flash, vibrati
 microphone and camera prompts, the round trip to iOS Settings and back, and the app
 going to the background and returning.
 
+### The App Store build and the ad-hoc build
+
+Ported from Miroji. On the Mac, with `GoogleService-Info.plist` in the root:
+
+```bash
+pnpm ios:release
+```
+
+It checks out and pulls `main`, regenerates `ios/`, checks the scene manifest and
+Firebase, sets the build number and opens the workspace in Xcode 27.3. The build
+number comes from `.ios-build-number`, which git ignores: it starts after **20**, the
+last iOS build (0.3.13 (20)), and each run takes the next. Pass a number to override:
+`pnpm ios:release 25`.
+
+⚠️ **App Store Connect takes no new build for a version it has already released.**
+`main` must carry a version newer than the one live on the App Store.
+
+In Xcode: destination **Any iOS Device (arm64)**, then **Product → Archive**. In the
+Organizer that opens, from the same archive:
+
+1. **Distribute App → App Store Connect → Upload.** Name the version plain (`0.3.14`,
+   not `0.3.14 (21)`) when you create it in App Store Connect.
+2. **Distribute App → Release Testing (ad hoc) → Export**, for Firebase App
+   Distribution. Name the IPA `omnimorse-<version>-<build>-firebase-adhoc.ipa` and see
+   "Sending it to Firebase App Distribution" below.
+
+⚠️ **EAS's remote build counter does not see these builds.** Before any later EAS iOS
+build, raise it above the last number used here with `eas build:version:set`.
+
 ---
 
 ## Before you leave the PC
