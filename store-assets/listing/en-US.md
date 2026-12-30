@@ -98,15 +98,17 @@ No account. No advertising. No analytics. Nothing you type, say or key ever leav
 
 ## Release notes
 
-For 0.3.13. Replace for each release; keep the shape.
+For 0.3.14. Replace for each release; keep the shape.
 
-0.3.13 adds Share on the Translator: the message goes to the system share
-sheet as OmniMorse.wav, the same tones at the same speed as Emit. It adds the
-expo-sharing native module, so it needs a new binary on both platforms; an
-over-the-air update cannot deliver it. ⚠️ It was not requested by a tester:
-do not present it as tester feedback.
+0.3.14 changes nothing a user can see on Android. It carries the iOS scene life
+cycle (Apple requires it for apps built with the iOS 27 SDK from April 2027, and
+this is the first version archived with Xcode 27.3), Expo 57.0.34's patch updates
+and build-tool security overrides. Play and F-Droid get a maintenance line; App
+Store Connect gets its own block below. ⚠️ None of it came from a tester: do not
+present it as tester feedback.
 
-Earlier: 0.3.12 declares the portrait screen, the camera and the microphone as optional
+Earlier: 0.3.13 added Share on the Translator, which sends the message as
+OmniMorse.wav. 0.3.12 declares the portrait screen, the camera and the microphone as optional
 Android hardware. Play Console refused the 0.3.11 (19) closed-test release
 because expo-camera's code scanner implied a required portrait screen; the
 camera and microphone were implied by their permissions. ⚠️ It came from that
@@ -130,23 +132,18 @@ directions: copy left over from the last release, and copy written before
 this one finished. Re-read this block against the log on the day you submit.
 
 ```text
-• Share a message as sound: the new share button, next to copy, sends it as an audio file to any app you choose, at your playback speed.
+• Maintenance update: a newer framework and build tools, with no change to how the app works.
 ```
 
 ## Release notes (App Store)
 
 Optional. When present, App Store Connect's What's New takes this block and Play
 keeps the shared Release notes block above; when absent, both stores take the shared
-one. It exists because the two stores can be on different versions: 0.3.13 is
-the first iOS release since 0.3.7, so its What's New covers 0.3.9 to 0.3.13,
-while Play users already had 0.3.12. It leaves out what does not apply to
-iOS: the 0.3.11 speech change and the 0.3.12 install change are Android-only,
-and the 0.3.9 privacy-policy section is the F-Droid build's. Delete the block
-once the stores are back in step.
+one. It exists because the two stores can differ: 0.3.14's one change a user could
+notice is iOS-only, and the shared block feeds F-Droid too, whose text may not name
+Apple at all. Delete the block once the stores are back in step.
 
 ```text
-• Share a message as sound: the new share button, next to copy, sends it as an audio file to any app you choose, at your playback speed.
-• Settings can now measure your dot / dash cut-off: tap "Calibrate by tapping", key three dots and three dashes, and it matches your own speed.
-• The Tap screen can copy what you keyed, or send it to the Translate screen to play it back as sound, light or vibration.
-• The Tap screen now shows how fast you keyed, in words per minute. It counts your dots, dashes and the silences inside each letter, so pausing between letters or words does not slow it down.
+• Updated for iOS 27 and built with Apple's latest tools.
+• Maintenance: a newer framework, with no change to how the app works.
 ```

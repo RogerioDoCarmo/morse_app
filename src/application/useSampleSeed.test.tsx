@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Text } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { SAMPLE_SEED_KEY, SAMPLE_SEED_VERSION } from '@/core/domain/sampleSeed';

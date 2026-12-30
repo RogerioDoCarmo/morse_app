@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { Icon, type IconName } from '@/components/Icon';
 import { theme } from '@/theme';

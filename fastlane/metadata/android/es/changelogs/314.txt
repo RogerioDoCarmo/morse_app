@@ -1,0 +1,1 @@
+• Actualización de mantenimiento: framework y herramientas de compilación más recientes, sin cambios en el funcionamiento de la app.

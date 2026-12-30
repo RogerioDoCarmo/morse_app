@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import type React from 'react';
+import { useEffect, useState } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import { SignalSurface } from '@/components/SignalSurface';
 import type { MorseMessage } from '@/core/domain/morse';
