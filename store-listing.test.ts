@@ -263,13 +263,13 @@ describe('the App Store-only release notes', () => {
     },
   );
 
-  it('gives 0.3.13 on iOS the four changes since 0.3.7', () => {
+  // 0.3.14's one visible change is iOS-only, and the shared block also feeds
+  // F-Droid, which may not name Apple. So iOS gets its own two lines.
+  it('gives 0.3.14 on iOS the iOS 27 line, and keeps it off Play', () => {
     const appStore = field(rendered('app-store', 'en-US'), "What's New in This Version");
-    expect(appStore?.split('\n')).toHaveLength(4);
-    expect(appStore).toContain('Calibrate by tapping');
-    expect(field(rendered('play', 'en-US'), "What's new")).not.toContain(
-      'Calibrate by tapping',
-    );
+    expect(appStore?.split('\n')).toHaveLength(2);
+    expect(appStore).toContain('iOS 27');
+    expect(field(rendered('play', 'en-US'), "What's new")).not.toContain('iOS');
   });
 });
 
