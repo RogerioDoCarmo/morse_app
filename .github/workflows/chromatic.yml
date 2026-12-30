@@ -116,9 +116,12 @@ jobs:
       # tsconfig, which is exactly the edge TurboSnap mis-traces. The entire
       # saving at stake is four snapshots.
       - name: Publish to Chromatic
-        uses: chromaui/action@v18
+        uses: chromaui/action@v19
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
+          # ⚠️ v19 turned TurboSnap on by default, so off has to be said here.
+          # See "TurboSnap is deliberately off" above for why it is off.
+          onlyChanged: false
           # The build is already done above; do not do it again.
           storybookBuildDir: storybook-static
           exitZeroOnChanges: true
