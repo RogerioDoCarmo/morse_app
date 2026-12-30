@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Text } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { FIRST_RUN_KEY, FIRST_RUN_VERSION } from '@/core/domain/firstRun';

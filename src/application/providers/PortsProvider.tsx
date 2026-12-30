@@ -1,4 +1,5 @@
-import React, { createContext, useContext, type ReactNode } from 'react';
+import type React from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { Ports } from '@/core/ports';
 
 const PortsContext = createContext<Ports | null>(null);

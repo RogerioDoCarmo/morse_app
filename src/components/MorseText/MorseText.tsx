@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import type React from 'react';
+import { useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChipProgressRing } from '@/components/ChipProgressRing';
 import { TapHalo } from '@/components/TapHalo';
