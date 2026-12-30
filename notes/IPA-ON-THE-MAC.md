@@ -15,6 +15,51 @@ for exactly that reason.
 
 ---
 
+## Xcode 27, on the MacBook
+
+⚠️ **From April 2027 Apple takes only builds made with the iOS 27 SDK, which means
+Xcode 27.** The MacBook has Xcode 27.3 at `/Applications/Xcode-27.3.app` beside an
+older default Xcode (26.4.1 on 29 December 2026), and Xcode 27.3 needs macOS 26.6 or
+later.
+
+⚠️ **The Mac's default Xcode stays the default.** Never run `xcode-select -s`, even when
+an error message suggests it. Commands that use Xcode start with `DEVELOPER_DIR=…`
+instead, which chooses Xcode 27.3 for that command only; without it they silently use
+the old one and build with the old SDK.
+
+```bash
+DEVELOPER_DIR=/Applications/Xcode-27.3.app/Contents/Developer xcodebuild -version
+```
+
+An app built with the iOS 27 SDK is closed at launch unless it uses the scene life
+cycle. `app.config.js` turns that on (`enableSceneSupport`) and the iOS E2E job checks
+that `FirebaseApp.configure()` survives it.
+
+### A Release build on the iPhone, by cable
+
+Once: open Xcode 27.3 (`open -a /Applications/Xcode-27.3.app`), add the paid developer
+Apple ID under Settings → Accounts, connect the iPhone, tap **Trust**, and turn on
+Settings → Privacy & Security → **Developer Mode** on the phone. Install CocoaPods with
+`brew install cocoapods`.
+
+Each build, in the repository folder, with `GoogleService-Info.plist` in the root (see
+"Put the credential in place" below) and the phone connected and unlocked:
+
+```bash
+pnpm ios:device
+```
+
+or `tools/ios-device.sh develop` to build another branch. It refuses local changes or an
+Xcode older than 27, regenerates `ios/`, checks the scene manifest and Firebase in it,
+builds Release, installs it, and ends with the SDK that built the app: it should read
+`sdk 27.x`. Choose the phone and the paid team if asked. It spends no EAS credit.
+
+Check on the phone: it opens, all four tabs, sound, torch, screen flash, vibration, the
+microphone and camera prompts, the round trip to iOS Settings and back, and the app
+going to the background and returning.
+
+---
+
 ## Before you leave the PC
 
 1. ⚠️ **`git pull` ON THE MAC, and read the version back.** Everything below
@@ -132,8 +177,11 @@ how 0.3.6 (17) reached Apple.
 ### 6. Open the workspace
 
 ```bash
-open ios/*.xcworkspace
+open -a /Applications/Xcode-27.3.app ios/*.xcworkspace
 ```
+
+⚠️ **`open -a` with Xcode 27.3.** A plain `open` or a double-click starts the default,
+older Xcode, and the archive is then built with an SDK Apple refuses from April 2027.
 
 ⚠️ The **`.xcworkspace`**, never the `.xcodeproj`. The project alone omits the
 CocoaPods dependencies and fails at link time.
