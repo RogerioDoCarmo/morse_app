@@ -71,6 +71,8 @@ appId: com.rogeriodocarmo.morse
     element:
       id: 'settings-crash-reports'
     direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     id: 'settings-crash-reports'
 - tapOn:
@@ -104,6 +106,14 @@ appId: com.rogeriodocarmo.morse
     element:
       id: 'settings-show-guide'
     direction: DOWN
+# ⚠️ LET THE LIST STOP BEFORE TAPPING WHAT THE SCROLL FOUND. On 30 December the
+# list was still gliding when this tap fired: Maestro logged "Element is still
+# moving", aimed at y=633, and the row had already slid to y≈640, so the tap hit
+# the gap above it, the guide never opened and `first-run` was not visible.
+# Every scroll-then-tap on the same element in these flows waits the same way;
+# maestro-flows.test.ts fails if one does not.
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     id: 'settings-show-guide'
 - assertVisible:
@@ -131,6 +141,8 @@ appId: com.rogeriodocarmo.morse
     element:
       id: 'settings-about-morse'
     direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     id: 'settings-about-morse'
 - assertVisible:

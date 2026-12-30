@@ -283,6 +283,46 @@ describe('a screen is waited for before it is scrolled', () => {
 });
 
 /**
+ * A `scrollUntilVisible` stops as soon as its element is on screen, while the
+ * list may still be gliding. A tap on that element straight away is aimed at
+ * where it was: on 30 December `settings-show-guide` was tapped at y=633 after
+ * the row had slid to y≈640, and the iOS run went red on a guide that never
+ * opened. Every tap on the element a scroll just found waits for it to stop.
+ */
+describe('a scroll settles before the element it found is tapped', () => {
+  const FLOWS = path.join(__dirname, '.maestro', 'flows');
+  const pairs = fs
+    .readdirSync(FLOWS)
+    .filter((name) => name.endsWith('.yaml'))
+    .flatMap((name) => {
+      const code = fs
+        .readFileSync(path.join(FLOWS, name), 'utf8')
+        .split('\n')
+        .filter((line) => !line.trim().startsWith('#'))
+        .join('\n');
+      const pattern =
+        /- scrollUntilVisible:\n(?: {2}.*\n)*?\s+id: '([^']+)'\n(?: {2}.*\n)*?((?:- waitForAnimationToEnd:\n(?: {2}.*\n)*)?)- tapOn:\n\s+id: '([^']+)'/gu;
+      return [...code.matchAll(pattern)]
+        .filter((match) => match[1] === match[3])
+        .map((match) => ({ flow: name, id: match[1], waits: (match[2] ?? '') !== '' }));
+    });
+
+  it('finds the scroll-then-tap pairs it is reasoning about', () => {
+    expect(pairs.map(({ flow, id }) => `${flow}:${id}`)).toEqual(
+      expect.arrayContaining([
+        'settings.yaml:settings-show-guide',
+        'learn.yaml:learn-tips',
+      ]),
+    );
+    expect(pairs).toHaveLength(7);
+  });
+
+  it('waits for the list to stop before every one of those taps', () => {
+    expect(pairs.filter(({ waits }) => !waits)).toEqual([]);
+  });
+});
+
+/**
  * ⚠️ TWO DIFFERENT MISTAKES, both of which cost a full red Maestro run on
  * 17 September, and only one of which the first test below can catch.
  *
