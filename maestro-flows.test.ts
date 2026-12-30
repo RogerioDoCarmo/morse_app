@@ -283,6 +283,49 @@ describe('a screen is waited for before it is scrolled', () => {
 });
 
 /**
+ * `launchApp` with `clearState` force-stops the app and relaunches it, and on
+ * the Android emulator the kill can race the launch: the app then sits on its
+ * splash. `launchApp` still reports success, so only a retry that asserts
+ * something can notice. On 30 December the one unretried launch in
+ * first-run.yaml failed exactly that way while every other flow passed.
+ */
+describe('every clearState launch is retried', () => {
+  const FLOW_FILES = [
+    ...fs
+      .readdirSync(path.join(__dirname, '.maestro', 'flows'))
+      .filter((name) => name.endsWith('.yaml'))
+      .map((name) => path.join('.maestro', 'flows', name)),
+    path.join('.maestro', 'screenshots.yaml'),
+  ];
+
+  const launches = FLOW_FILES.flatMap((file) => {
+    const lines = fs.readFileSync(path.join(__dirname, file), 'utf8').split('\n');
+    return lines.flatMap((line, index) => {
+      if (line.trim() !== 'clearState: true') return [];
+      const launchIndent = line.search(/\S/u) - 2;
+      // Walk up to the enclosing `commands:` of a `- retry:`, if there is one.
+      const above = lines.slice(0, index).reverse();
+      const commands = above.find(
+        (candidate) =>
+          candidate.trim() === 'commands:' && candidate.search(/\S/u) < launchIndent,
+      );
+      const retried =
+        commands !== undefined &&
+        above[above.indexOf(commands) + 2]?.trim() === '- retry:';
+      return [{ at: `${file}:${index + 1}`, retried }];
+    });
+  });
+
+  it('finds the launches it is reasoning about', () => {
+    expect(launches.length).toBeGreaterThanOrEqual(14);
+  });
+
+  it('wraps each one in a retry', () => {
+    expect(launches.filter(({ retried }) => !retried).map(({ at }) => at)).toEqual([]);
+  });
+});
+
+/**
  * A `scrollUntilVisible` stops as soon as its element is on screen, while the
  * list may still be gliding. A tap on that element straight away is aimed at
  * where it was: on 30 December `settings-show-guide` was tapped at y=633 after
