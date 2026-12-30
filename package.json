@@ -20,6 +20,7 @@
     "build:ipa:local": "eas build --platform ios --profile production --local",
     "build:ipa:adhoc:local": "eas build --platform ios --profile preview --local",
     "submit:ios": "tools/submit-ios.sh",
+    "ios:device": "tools/ios-device.sh",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
