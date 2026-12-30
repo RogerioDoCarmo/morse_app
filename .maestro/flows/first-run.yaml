@@ -114,17 +114,25 @@ appId: com.rogeriodocarmo.morse
 # Skip is the other way out, and it goes all the way out. It used to jump to
 # the last slide, which meant "skip this" was answered with one more slide and
 # one more button.
-- launchApp:
-    clearState: true
 # ⚠️ EXTENDED, not a bare assertion. A cold launch after `clearState` shows the
-# splash first, and this one had neither the retry the launch at the top of
-# this flow carries nor any wait of its own: it asserted against the splash and
-# failed with the carousel about half a second away. Its own screenshot is the
-# logo on an empty screen.
-- extendedWaitUntil:
-    visible:
-      id: 'first-run'
-    timeout: 20000
+# splash first, and this one had no wait of its own: it asserted against the
+# splash and failed with the carousel about half a second away. Its own
+# screenshot is the logo on an empty screen.
+#
+# ⚠️ AND RETRIED, like the launch at the top. On 30 December the wait alone was
+# not enough: the emulator's kill raced the relaunch, the app sat on the splash
+# for the whole 20 seconds, and the run went red with the other eight flows
+# green. Every `clearState` launch in these flows is in a retry;
+# maestro-flows.test.ts fails if one is not.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+      - extendedWaitUntil:
+          visible:
+            id: 'first-run'
+          timeout: 20000
 - tapOn:
     id: 'first-run-skip'
 - assertNotVisible:
