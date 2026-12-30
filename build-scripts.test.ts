@@ -119,6 +119,12 @@ describe('the overrides that close the December 2026 alerts', () => {
     ['ws@8', '^8.23.0'],
     ['node-forge@1', '^1.4.6'],
     ['websocket-driver@0', '^0.8.3'],
+    // The medium and low ones, same rule: build and dev tools only. minimatch 11
+    // runs under glob 14 in @expo/cli, terser is Metro's minifier, and
+    // ua-parser-js reaches the tree only through react-native-web for Storybook.
+    ['minimatch@11', '^11.0.25'],
+    ['terser@5', '^5.51.3'],
+    ['ua-parser-js@1', '^1.0.42'],
   ])('pins %s at %s', (name, range) => {
     expect(pkg.pnpm?.overrides?.[name]).toBe(range);
   });
