@@ -49,6 +49,8 @@ appId: com.rogeriodocarmo.morse
     element:
       id: 'settings-language'
     direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     id: 'settings-language'
 - assertVisible:
@@ -79,6 +81,8 @@ appId: com.rogeriodocarmo.morse
     element:
       id: 'recogniser-es'
     direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     id: 'recogniser-es'
 
@@ -147,6 +151,8 @@ appId: com.rogeriodocarmo.morse
     element:
       id: 'settings-language'
     direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn:
     id: 'settings-language'
 
