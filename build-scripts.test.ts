@@ -127,7 +127,13 @@ describe('the overrides that close the December 2026 alerts', () => {
     ['ua-parser-js@1', '^1.0.42'],
     // 31 Dec 2026: glob 14 is the file matcher inside @expo/cli and
     // @expo/config-plugins, so it too runs only on the build machine.
-    ['glob@14', '^14.0.8'],
+    ['glob@14', '^14.0.9'],
+    // The six high alerts published on 31 Dec 2026, same rule. ws 7 is the
+    // WebSocket server inside Metro and @react-native/dev-middleware; js-yaml 3
+    // reads nyc config for Jest coverage, js-yaml 4 runs in @expo/xcpretty.
+    ['ws@7', '^7.5.16'],
+    ['js-yaml@3', '^3.15.3'],
+    ['js-yaml@4', '^4.3.3'],
   ])('pins %s at %s', (name, range) => {
     expect(pkg.pnpm?.overrides?.[name]).toBe(range);
   });
