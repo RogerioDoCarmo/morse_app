@@ -125,6 +125,9 @@ describe('the overrides that close the December 2026 alerts', () => {
     ['minimatch@11', '^11.0.25'],
     ['terser@5', '^5.51.3'],
     ['ua-parser-js@1', '^1.0.42'],
+    // 31 Dec 2026: glob 14 is the file matcher inside @expo/cli and
+    // @expo/config-plugins, so it too runs only on the build machine.
+    ['glob@14', '^14.0.8'],
   ])('pins %s at %s', (name, range) => {
     expect(pkg.pnpm?.overrides?.[name]).toBe(range);
   });
