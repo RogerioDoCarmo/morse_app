@@ -128,7 +128,8 @@
       "websocket-driver@0": "^0.8.3",
       "minimatch@11": "^11.0.25",
       "terser@5": "^5.51.3",
-      "ua-parser-js@1": "^1.0.42"
+      "ua-parser-js@1": "^1.0.42",
+      "glob@14": "^14.0.8"
     },
     "ignoredBuiltDependencies": [
       "@firebase/util",
